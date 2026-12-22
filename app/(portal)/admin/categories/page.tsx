@@ -1,6 +1,9 @@
 ﻿"use client";
 
 import { useState } from "react";
+import BulkCreateModal from "@/components/admin/BulkCreateModal";
+import { categoryColumns } from "@/components/admin/bulkColumns";
+import { useFetchEmployees } from "@/hooks/accounts/actions";
 import { useFetchCategories } from "@/hooks/categories/actions";
 import { useFetchGroups } from "@/hooks/groups/actions";
 import { Category } from "@/services/categories";
@@ -18,6 +21,7 @@ import {
   UserCheck,
   Loader2,
   Filter,
+  ListPlus,
 } from "lucide-react";
 
 export default function CategoriesManagementPage() {
@@ -28,6 +32,8 @@ export default function CategoriesManagementPage() {
     error,
   } = useFetchCategories(selectedGroupFilter || undefined);
   const { data: groups } = useFetchGroups();
+  const { data: users } = useFetchEmployees();
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCat, setSelectedCat] = useState<Category | null>(null);
@@ -67,16 +73,25 @@ export default function CategoriesManagementPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            setSelectedCat(null);
-            setModalType("create");
-          }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold shadow-sm transition"
-        >
-          <Plus className="h-4 w-4" />
-          Add Category
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setBulkOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold shadow-sm transition-all"
+          >
+            <ListPlus className="w-4 h-4" />
+            <span>Bulk add</span>
+          </button>
+          <button
+            onClick={() => {
+              setSelectedCat(null);
+              setModalType("create");
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold shadow-sm transition"
+          >
+            <Plus className="h-4 w-4" />
+            Add Category
+          </button>
+        </div>
       </div>
 
       {/* Metric Cards */}
@@ -278,6 +293,16 @@ export default function CategoriesManagementPage() {
             </div>
           </div>
         </div>
+      )}
+      {bulkOpen && (
+        <BulkCreateModal
+          resource="categories"
+          title="Add service categories in bulk"
+          intro="One row per service. Each service is created once under its functional group and serves every unit."
+          columns={categoryColumns(groups, users)}
+          defaults={selectedGroupFilter ? { group: groups?.find((g) => g.reference === selectedGroupFilter)?.name ?? "" } : undefined}
+          onClose={() => setBulkOpen(false)}
+        />
       )}
     </div>
   );

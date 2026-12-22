@@ -232,7 +232,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
           "Keep working the ticket after escalating; escalation adds management attention, it does not take the ticket away from you.",
         ],
         whatHappensNext: [
-          "The ticket becomes Critical and shows an 'Escalated' badge. Your head of department (and any extra contacts in the department's escalation rules) is emailed immediately.",
+          "The ticket becomes Critical and shows an 'Escalated' badge. Your head of department, the service category's lead (if one is set) and any extra contacts in the department's escalation rules are emailed immediately.",
           "If you do not escalate and the SLA runs out, the helpdesk escalates the ticket automatically in the same way, marked 'SLA breached (automatic)'.",
           "If an escalated ticket is still unresolved after the department's GM threshold (4 hours by default), the unit's General Manager is emailed.",
         ],

@@ -17,7 +17,7 @@ interface CreateIssueProps {
 const validationSchema = Yup.object({
   category: Yup.string().required("Category is required"),
   name: Yup.string().required("Issue/Service name is required"),
-  code: Yup.string().required("Issue code is required"),
+  code: Yup.string(),
   description: Yup.string().nullable(),
   technician: Yup.string().nullable(),
   default_priority: Yup.string().required("Default priority is required"),
@@ -128,13 +128,6 @@ export default function CreateIssue({
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                     const val = e.target.value;
                     setFieldValue("name", val);
-                    if (!values.code) {
-                      const autoCode = val
-                        .toUpperCase()
-                        .replace(/[^A-Z0-9]/g, "")
-                        .slice(0, 10);
-                      setFieldValue("code", autoCode);
-                    }
                   }}
                   className="w-full px-3 py-2 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-red-600 focus:border-red-600"
                 />
@@ -143,12 +136,12 @@ export default function CreateIssue({
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Issue Code <span className="text-red-500">*</span>
+                  Issue Code <span className="text-gray-400 font-normal">(optional)</span>
                 </label>
                 <Field
                   type="text"
                   name="code"
-                  placeholder="e.g., PAY-P9"
+                  placeholder="Leave blank to generate"
                   className="w-full px-3 py-2 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-red-600 focus:border-red-600 uppercase"
                 />
                 <ErrorMessage name="code" component="p" className="text-red-500 text-[11px] mt-0.5" />
