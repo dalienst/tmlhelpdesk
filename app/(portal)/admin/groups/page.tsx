@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useFetchGroups, useDeleteGroup } from "@/hooks/groups/actions";
 import { Group } from "@/services/groups";
 import CreateGroup from "@/forms/groups/CreateGroup";
@@ -19,6 +20,7 @@ import {
   UserCheck,
   Loader2,
   AlertTriangle,
+  Eye,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -193,7 +195,12 @@ export default function GroupsManagementPage() {
                 {filteredGroups?.map((group) => (
                   <tr key={group.id} className="hover:bg-gray-50/70 transition-colors">
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-gray-900">{group.name}</div>
+                      <Link
+                        href={`/admin/groups/${group.reference}`}
+                        className="font-semibold text-gray-900 hover:text-primary-blue hover:underline"
+                      >
+                        {group.name}
+                      </Link>
                       <div className="text-[11px] text-gray-400 font-mono">
                         {group.code}
                       </div>
@@ -240,6 +247,13 @@ export default function GroupsManagementPage() {
                     </td>
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        <Link
+                          href={`/admin/groups/${group.reference}`}
+                          className="p-1.5 hover:bg-gray-100 rounded text-gray-600 hover:text-primary-blue transition-colors"
+                          title="Open group"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </Link>
                         <button
                           onClick={() => {
                             setSelectedGroup(group);

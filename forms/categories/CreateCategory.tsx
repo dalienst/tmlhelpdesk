@@ -17,7 +17,7 @@ interface CreateCategoryProps {
 const validationSchema = Yup.object({
   group: Yup.string().required("Choose the functional group that handles this category"),
   name: Yup.string().required("Category name is required"),
-  code: Yup.string().required("Category code is required"),
+  code: Yup.string(),
   description: Yup.string().nullable(),
   supervisor: Yup.string().nullable(),
 });
@@ -119,13 +119,6 @@ export default function CreateCategory({
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                     const val = e.target.value;
                     setFieldValue("name", val);
-                    if (!values.code) {
-                      const autoCode = val
-                        .toUpperCase()
-                        .replace(/[^A-Z0-9]/g, "")
-                        .slice(0, 8);
-                      setFieldValue("code", autoCode);
-                    }
                   }}
                   className="w-full px-3 py-2 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-red-600 focus:border-red-600"
                 />
@@ -134,12 +127,12 @@ export default function CreateCategory({
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Category Code <span className="text-red-500">*</span>
+                  Category Code <span className="text-gray-400 font-normal">(optional)</span>
                 </label>
                 <Field
                   type="text"
                   name="code"
-                  placeholder="e.g., FIN-PAY"
+                  placeholder="Leave blank to generate"
                   className="w-full px-3 py-2 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-red-600 focus:border-red-600 uppercase"
                 />
                 <ErrorMessage name="code" component="p" className="text-red-500 text-[11px] mt-0.5" />

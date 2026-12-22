@@ -1,6 +1,8 @@
 ﻿"use client";
 
 import { useState } from "react";
+import BulkCreateModal from "@/components/admin/BulkCreateModal";
+import { issueColumns } from "@/components/admin/bulkColumns";
 import { useFetchIssues } from "@/hooks/issues/actions";
 import { useFetchCategories } from "@/hooks/categories/actions";
 import { useFetchGroups } from "@/hooks/groups/actions";
@@ -20,6 +22,7 @@ import {
   AlertCircle,
   Loader2,
   Filter,
+  ListPlus,
 } from "lucide-react";
 
 export default function IssuesManagementPage() {
@@ -39,6 +42,7 @@ export default function IssuesManagementPage() {
   const { data: categories } = useFetchCategories(selectedGroupFilter || undefined);
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
   const [modalType, setModalType] = useState<"none" | "create" | "edit">("none");
 
@@ -77,16 +81,25 @@ export default function IssuesManagementPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            setSelectedIssue(null);
-            setModalType("create");
-          }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold shadow-sm transition"
-        >
-          <Plus className="h-4 w-4" />
-          Add Issue Type
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setBulkOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold shadow-sm transition-all"
+          >
+            <ListPlus className="w-4 h-4" />
+            <span>Bulk add</span>
+          </button>
+          <button
+            onClick={() => {
+              setSelectedIssue(null);
+              setModalType("create");
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-semibold shadow-sm transition"
+          >
+            <Plus className="h-4 w-4" />
+            Add Issue Type
+          </button>
+        </div>
       </div>
 
       {/* Metric Cards */}
@@ -305,6 +318,16 @@ export default function IssuesManagementPage() {
             </div>
           </div>
         </div>
+      )}
+      {bulkOpen && (
+        <BulkCreateModal
+          resource="issues"
+          title="Add issue types in bulk"
+          intro="One row per issue staff can pick. Priority defaults to Medium and the SLA to 24 hours when left blank."
+          columns={issueColumns(categories)}
+          defaults={selectedCatFilter ? { category: categories?.find((c) => c.reference === selectedCatFilter)?.code ?? "" } : undefined}
+          onClose={() => setBulkOpen(false)}
+        />
       )}
     </div>
   );

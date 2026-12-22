@@ -14,7 +14,7 @@ interface CreateGroupProps {
 
 const validationSchema = Yup.object({
   name: Yup.string().required("Group name is required"),
-  code: Yup.string().required("Group code is required"),
+  code: Yup.string(),
   description: Yup.string().nullable(),
   manager: Yup.string().nullable(),
 });
@@ -87,12 +87,12 @@ export default function CreateGroup({ onSuccess, onCancel }: CreateGroupProps) {
 
               <div className="space-y-1">
                 <label htmlFor="code" className="text-xs font-semibold text-gray-700">
-                  Group Code *
+                  Group Code <span className="text-gray-400 font-normal">(optional)</span>
                 </label>
                 <Field
                   id="code"
                   name="code"
-                  placeholder="e.g. GRP-IT, GRP-MAINT"
+                  placeholder="Leave blank to generate"
                   className="w-full bg-white border border-gray-300 focus:border-primary-blue focus:ring-1 focus:ring-primary-blue rounded px-3 py-2 text-sm outline-none transition-all placeholder:text-gray-400 uppercase"
                 />
                 <ErrorMessage name="code" component="div" className="text-primary-red text-xs mt-0.5" />

@@ -1,6 +1,11 @@
 ﻿"use client";
 
 import { useState } from "react";
+import BulkCreateModal from "@/components/admin/BulkCreateModal";
+import { departmentColumns } from "@/components/admin/bulkColumns";
+import Link from "next/link";
+import { useFetchGroups } from "@/hooks/groups/actions";
+import { useFetchEmployees } from "@/hooks/accounts/actions";
 import { useFetchDepartments } from "@/hooks/departments/actions";
 import { useFetchUnits } from "@/hooks/units/actions";
 import { Department } from "@/services/departments";
@@ -19,6 +24,8 @@ import {
   Users,
   Loader2,
   Filter,
+  ListPlus,
+  Eye,
 } from "lucide-react";
 
 export default function DepartmentsManagementPage() {
@@ -29,6 +36,9 @@ export default function DepartmentsManagementPage() {
     error,
   } = useFetchDepartments(selectedUnitFilter || undefined);
   const { data: units } = useFetchUnits();
+  const { data: groups } = useFetchGroups();
+  const { data: users } = useFetchEmployees();
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedDept, setSelectedDept] = useState<Department | null>(null);
@@ -67,13 +77,22 @@ export default function DepartmentsManagementPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => setModalType("create")}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary-blue hover:bg-primary-blue/95 text-white text-sm font-semibold shadow-sm transition-all"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Department</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setBulkOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold shadow-sm transition-all"
+          >
+            <ListPlus className="w-4 h-4" />
+            <span>Bulk add</span>
+          </button>
+          <button
+            onClick={() => setModalType("create")}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary-blue hover:bg-primary-blue/95 text-white text-sm font-semibold shadow-sm transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Department</span>
+          </button>
+        </div>
       </div>
 
       {/* Stats Cards */}
@@ -211,9 +230,12 @@ export default function DepartmentsManagementPage() {
                           {dept.name?.[0] || "D"}
                         </div>
                         <div>
-                          <p className="text-sm text-gray-900 font-semibold">
+                          <Link
+                            href={`/admin/departments/${dept.reference}`}
+                            className="text-sm text-gray-900 font-semibold hover:text-primary-blue hover:underline"
+                          >
                             {dept.name}
-                          </p>
+                          </Link>
                           {dept.description && (
                             <p className="text-xs text-gray-400 truncate max-w-xs mt-0.5">
                               {dept.description}
@@ -273,6 +295,13 @@ export default function DepartmentsManagementPage() {
                     </td>
 
                     <td className="px-6 py-3.5 text-right">
+                      <Link
+                        href={`/admin/departments/${dept.reference}`}
+                        className="inline-flex items-center justify-center p-1.5 rounded text-gray-400 hover:text-primary-blue hover:bg-primary-blue/5 transition-colors"
+                        title="Open department"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Link>
                       <button
                         onClick={() => {
                           setSelectedDept(dept);
@@ -324,6 +353,15 @@ export default function DepartmentsManagementPage() {
             </div>
           </div>
         </div>
+      )}
+      {bulkOpen && (
+        <BulkCreateModal
+          resource="departments"
+          title="Add departments in bulk"
+          intro="One row per department. To add the same department to every unit, type it once and use the fill-down arrow in the column header."
+          columns={departmentColumns(units, groups, users)}
+          onClose={() => setBulkOpen(false)}
+        />
       )}
     </div>
   );

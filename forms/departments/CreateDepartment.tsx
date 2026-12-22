@@ -18,7 +18,7 @@ interface CreateDepartmentProps {
 const validationSchema = Yup.object({
   unit: Yup.string().required("Unit is required"),
   name: Yup.string().required("Department name is required"),
-  code: Yup.string().required("Department code is required"),
+  code: Yup.string(),
   group: Yup.string().nullable(),
   description: Yup.string().nullable(),
   email: Yup.string().email("Enter a valid email address").nullable(),
@@ -138,12 +138,12 @@ export default function CreateDepartment({
 
               <div className="space-y-1">
                 <label htmlFor="code" className="text-xs font-semibold text-gray-700">
-                  Department Code *
+                  Department Code <span className="text-gray-400 font-normal">(optional)</span>
                 </label>
                 <Field
                   id="code"
                   name="code"
-                  placeholder="e.g. IT-NRB, MAINT-MSA"
+                  placeholder="Leave blank to generate"
                   className="w-full bg-white border border-gray-300 focus:border-primary-blue focus:ring-1 focus:ring-primary-blue rounded px-3 py-2 text-sm outline-none transition-all placeholder:text-gray-400 uppercase"
                 />
                 <ErrorMessage name="code" component="div" className="text-primary-red text-xs mt-0.5" />

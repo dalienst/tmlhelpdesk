@@ -1,6 +1,8 @@
 ﻿"use client";
 
 import { useState } from "react";
+import BulkCreateModal from "@/components/admin/BulkCreateModal";
+import { unitColumns } from "@/components/admin/bulkColumns";
 import { useFetchUnits } from "@/hooks/units/actions";
 import { Unit } from "@/services/units";
 import CreateUnit from "@/forms/units/CreateUnit";
@@ -17,11 +19,13 @@ import {
   Mail,
   Phone,
   Loader2,
+  ListPlus,
 } from "lucide-react";
 
 export default function UnitsManagementPage() {
   const { data: units, isLoading, error } = useFetchUnits();
   const [searchTerm, setSearchTerm] = useState("");
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState<Unit | null>(null);
   const [modalType, setModalType] = useState<"none" | "create" | "edit">("none");
 
@@ -57,13 +61,22 @@ export default function UnitsManagementPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => setModalType("create")}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary-blue hover:bg-primary-blue/95 text-white text-sm font-semibold shadow-sm transition-all"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Unit</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setBulkOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold shadow-sm transition-all"
+          >
+            <ListPlus className="w-4 h-4" />
+            <span>Bulk add</span>
+          </button>
+          <button
+            onClick={() => setModalType("create")}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary-blue hover:bg-primary-blue/95 text-white text-sm font-semibold shadow-sm transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Unit</span>
+          </button>
+        </div>
       </div>
 
       {/* Stats Cards */}
@@ -286,6 +299,15 @@ export default function UnitsManagementPage() {
             </div>
           </div>
         </div>
+      )}
+      {bulkOpen && (
+        <BulkCreateModal
+          resource="units"
+          title="Add units in bulk"
+          intro="One row per unit or property. Only the name is required."
+          columns={unitColumns()}
+          onClose={() => setBulkOpen(false)}
+        />
       )}
     </div>
   );
