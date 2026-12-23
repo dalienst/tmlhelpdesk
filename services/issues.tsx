@@ -5,6 +5,8 @@ import { AxiosResponse } from "axios";
 import { PaginatedResponse } from "./general";
 
 export interface Issue {
+  escalation_policy?: string | null;
+  effective_escalation_policy?: { name: string; reference: string; source: "own" | "inherited" | "default" } | null;
   id: string;
   category: string;
   category_name: string;
@@ -29,6 +31,7 @@ export interface Issue {
 }
 
 export interface createIssue {
+  escalation_policy?: string | null;
   category: string;
   name: string;
   code: string;
@@ -40,6 +43,7 @@ export interface createIssue {
 }
 
 export interface updateIssue {
+  escalation_policy?: string | null;
   category?: string;
   name?: string;
   code?: string;

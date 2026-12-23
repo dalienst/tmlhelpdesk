@@ -3,39 +3,92 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosAuth, { hasToken } from "../authentication/useAxiosAuth";
 import {
-  getDepartmentEscalationRule,
-  saveDepartmentEscalationRule,
-  SaveEscalationRulePayload,
+  copyPolicy,
+  createPolicy,
+  deactivatePolicy,
+  getPolicies,
+  getPolicy,
+  getTicketEscalations,
+  previewPolicy,
+  SavePolicyPayload,
+  updatePolicy,
 } from "@/services/escalations";
 
-export function useFetchDepartmentEscalationRule(departmentRef: string) {
-  const headers = useAxiosAuth();
+// Lists that show which policy applies need a refresh after a policy changes
+const AFFECTED = ["escalation-policies", "issues", "categories", "departments", "department-overview", "group-overview"];
 
+export function useFetchPolicies() {
+  const headers = useAxiosAuth();
   return useQuery({
-    queryKey: ["escalation-rule", departmentRef],
-    queryFn: () => getDepartmentEscalationRule(departmentRef, headers),
-    enabled: hasToken(headers) && !!departmentRef,
+    queryKey: ["escalation-policies"],
+    queryFn: () => getPolicies(headers),
+    enabled: hasToken(headers),
   });
 }
 
-export function useSaveDepartmentEscalationRule() {
+export function useFetchPolicy(reference: string) {
   const headers = useAxiosAuth();
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({
-      departmentRef,
-      data,
-    }: {
-      departmentRef: string;
-      data: SaveEscalationRulePayload;
-    }) => saveDepartmentEscalationRule(departmentRef, data, headers),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: ["escalation-rule", variables.departmentRef],
-      });
-    },
+  return useQuery({
+    queryKey: ["escalation-policy", reference],
+    queryFn: () => getPolicy(reference, headers),
+    enabled: hasToken(headers) && !!reference && reference !== "new",
   });
 }
 
-export const useUpdateDepartmentEscalationRule = useSaveDepartmentEscalationRule;
+function useInvalidate() {
+  const queryClient = useQueryClient();
+  return (reference?: string) => {
+    AFFECTED.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+    if (reference) queryClient.invalidateQueries({ queryKey: ["escalation-policy", reference] });
+  };
+}
+
+export function useSavePolicy() {
+  const headers = useAxiosAuth();
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ reference, data }: { reference?: string; data: SavePolicyPayload }) =>
+      reference ? updatePolicy(reference, data, headers) : createPolicy(data, headers),
+    onSuccess: (policy) => invalidate(policy.reference),
+  });
+}
+
+export function useSetPolicyActive() {
+  const headers = useAxiosAuth();
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async ({ reference, active }: { reference: string; active: boolean }): Promise<void> => {
+      if (active) await updatePolicy(reference, { is_active: true }, headers);
+      else await deactivatePolicy(reference, headers);
+    },
+    onSuccess: (_, { reference }) => invalidate(reference),
+  });
+}
+
+export function useCopyPolicy() {
+  const headers = useAxiosAuth();
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (reference: string) => copyPolicy(reference, headers),
+    onSuccess: () => invalidate(),
+  });
+}
+
+export function usePolicyPreview(reference: string, ticket: string) {
+  const headers = useAxiosAuth();
+  return useQuery({
+    queryKey: ["escalation-preview", reference, ticket],
+    queryFn: () => previewPolicy(reference, ticket, headers),
+    enabled: hasToken(headers) && !!reference && reference !== "new" && !!ticket,
+    retry: false,
+  });
+}
+
+export function useTicketEscalations(ticketRef: string) {
+  const headers = useAxiosAuth();
+  return useQuery({
+    queryKey: ["ticket-escalations", ticketRef],
+    queryFn: () => getTicketEscalations(ticketRef, headers),
+    enabled: hasToken(headers) && !!ticketRef,
+  });
+}

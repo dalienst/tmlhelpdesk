@@ -147,10 +147,10 @@ export default function Navbar() {
       show: Boolean(isAdmin) 
     },
     { 
-      name: "Escalation Rules", 
+      name: "Escalation Policies", 
       href: `/manager/escalations`, 
       icon: ShieldAlert, 
-      show: Boolean(isAdmin || isManager) 
+      show: Boolean(isAdmin || isManager || isDirector || isGeneralManager || isGroupManager) 
     },
     { 
       name: "Raise a Request", 

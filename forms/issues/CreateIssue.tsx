@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useCreateIssue } from "@/hooks/issues/actions";
+import PolicySelect from "@/components/escalations/PolicySelect";
 import { useFetchCategories } from "@/hooks/categories/actions";
 import { useFetchEmployees } from "@/hooks/accounts/actions";
 import { Formik, Form, Field, ErrorMessage } from "formik";
@@ -47,6 +48,7 @@ export default function CreateIssue({
 
       <Formik
         initialValues={{
+          escalation_policy: "",
           category: defaultCategory || (activeCategories[0]?.reference || ""),
           name: "",
           code: "",
@@ -61,6 +63,7 @@ export default function CreateIssue({
         onSubmit={async (values, { setSubmitting, resetForm }) => {
           try {
             const payload = {
+              escalation_policy: values.escalation_policy || null,
               category: values.category,
               name: values.name,
               code: values.code,
@@ -213,6 +216,10 @@ export default function CreateIssue({
                 Requires HOD/Manager approval before technician dispatch
               </label>
             </div>
+
+            <PolicySelect
+              inheritsFrom="service's or department's policy"
+            />
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
               {onCancel && (

@@ -46,6 +46,7 @@ export interface ServiceRow {
   issues_count: number;
   open_tickets: number;
   is_active?: boolean;
+  escalation_policy?: string | null;
 }
 
 export interface GroupOverview {
@@ -84,6 +85,22 @@ export interface TeamMember {
   home_department: boolean;
 }
 
+export interface PolicySummary {
+  reference: string;
+  name: string;
+  is_default: boolean;
+  priorities: string;
+  tiers: {
+    order: number;
+    trigger: string;
+    to: string[];
+    cc: string[];
+    escalate: boolean;
+    set_priority: string | null;
+    reassign_to: string | null;
+  }[];
+}
+
 export interface DepartmentOverview {
   department: Department & { supervisor_name?: string | null };
   unit: { reference: string; name: string; code: string };
@@ -93,12 +110,9 @@ export interface DepartmentOverview {
   team: TeamMember[];
   services: ServiceRow[];
   escalation: {
-    configured: boolean;
-    warning_threshold_pct: number;
-    auto_escalate_on_breach: boolean;
-    escalate_to_gm_after_hours: number | null;
-    immediate_critical_alert: boolean;
-    notify_emails: string[];
+    source: "department" | "default" | "none";
+    policy: PolicySummary | null;
+    service_overrides: { service: string; policy: string }[];
   };
   warnings: string[];
   recent_tickets: RecentTicket[];

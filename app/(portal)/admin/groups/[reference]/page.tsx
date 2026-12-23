@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useFetchPolicies } from "@/hooks/escalations/actions";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import {
@@ -26,6 +27,7 @@ import { categoryColumns, departmentColumns } from "@/components/admin/bulkColum
 import { EmptyRow, RecentTicketsTable, Section, StatCard, TicketStatsGrid } from "@/components/admin/OverviewParts";
 
 export default function GroupDetailPage() {
+  const { data: policies } = useFetchPolicies();
   const params = useParams();
   const reference = (params?.reference as string) || "";
   const { data, isLoading, error, refetch } = useFetchGroupOverview(reference);
@@ -227,13 +229,14 @@ export default function GroupDetailPage() {
                 <th className="py-2.5 px-4">Service</th>
                 <th className="py-2.5 px-4">Service lead</th>
                 <th className="py-2.5 px-4">Issue types</th>
+                <th className="py-2.5 px-4">Escalation policy</th>
                 <th className="py-2.5 px-4">Status</th>
                 <th className="py-2.5 px-4 text-right">Open tickets</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {data.categories.length === 0 ? (
-                <EmptyRow colSpan={5}>No service categories in this group yet.</EmptyRow>
+                <EmptyRow colSpan={6}>No service categories in this group yet.</EmptyRow>
               ) : (
                 data.categories.map((c) => (
                   <tr key={c.reference} className={`hover:bg-gray-50/70 ${c.is_active ? "" : "opacity-60"}`}>
@@ -244,6 +247,9 @@ export default function GroupDetailPage() {
                     <td className="py-2.5 px-4 text-gray-600">{c.lead ? c.lead.name : <span className="text-gray-400 italic">Each unit&apos;s HOD</span>}</td>
                     <td className="py-2.5 px-4">
                       {c.issues_count > 0 ? c.issues_count : <span className="text-amber-600 italic">None, staff cannot pick it</span>}
+                    </td>
+                    <td className="py-2.5 px-4 text-gray-600">
+                      {c.escalation_policy ?? <span className="text-gray-400 italic">Department or default</span>}
                     </td>
                     <td className="py-2.5 px-4">{c.is_active ? "Active" : "Inactive"}</td>
                     <td className="py-2.5 px-4 text-right font-semibold text-gray-800">{c.open_tickets}</td>
@@ -292,7 +298,7 @@ export default function GroupDetailPage() {
           resource="departments"
           title={`Add departments to ${group.name}`}
           intro="One row per unit. Give each department a name (for example ICT), and optionally its head and shared mailbox."
-          columns={departmentColumns(units, groups, users)}
+          columns={departmentColumns(units, groups, users, policies)}
           defaults={{ group: group.name }}
           initialRows={missing.length ? missing.map((u) => ({ unit: u.name })) : undefined}
           onClose={() => setModal("none")}
@@ -305,7 +311,7 @@ export default function GroupDetailPage() {
           resource="categories"
           title={`Add service categories to ${group.name}`}
           intro="Each service you add here can be requested by staff in every unit that has a department in this group."
-          columns={categoryColumns(groups, users)}
+          columns={categoryColumns(groups, users, policies)}
           defaults={{ group: group.name }}
           onClose={() => setModal("none")}
           onDone={() => refetch()}

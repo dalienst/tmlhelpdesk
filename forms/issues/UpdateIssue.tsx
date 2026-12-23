@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useUpdateIssue, useDeleteIssue } from "@/hooks/issues/actions";
+import PolicySelect from "@/components/escalations/PolicySelect";
 import { useFetchCategories } from "@/hooks/categories/actions";
 import { useFetchEmployees } from "@/hooks/accounts/actions";
 import { Issue } from "@/services/issues";
@@ -77,6 +78,7 @@ export default function UpdateIssue({
 
       <Formik
         initialValues={{
+          escalation_policy: issue.escalation_policy || "",
           category: issue.category_reference || "",
           name: issue.name || "",
           code: issue.code || "",
@@ -92,6 +94,7 @@ export default function UpdateIssue({
         onSubmit={async (values, { setSubmitting }) => {
           try {
             const payload = {
+              escalation_policy: values.escalation_policy || null,
               category: values.category,
               name: values.name,
               code: values.code,
@@ -245,6 +248,11 @@ export default function UpdateIssue({
                 Requires Approval
               </label>
             </div>
+
+            <PolicySelect
+              inheritsFrom="service's or department's policy"
+              effective={issue.effective_escalation_policy}
+            />
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
               {onCancel && (

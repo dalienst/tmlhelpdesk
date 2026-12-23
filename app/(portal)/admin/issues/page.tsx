@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { useFetchPolicies } from "@/hooks/escalations/actions";
 import BulkCreateModal from "@/components/admin/BulkCreateModal";
 import { issueColumns } from "@/components/admin/bulkColumns";
 import { useFetchIssues } from "@/hooks/issues/actions";
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 
 export default function IssuesManagementPage() {
+  const { data: policies } = useFetchPolicies();
   const [selectedGroupFilter, setSelectedGroupFilter] = useState<string>("");
   const [selectedCatFilter, setSelectedCatFilter] = useState<string>("");
 
@@ -324,7 +326,7 @@ export default function IssuesManagementPage() {
           resource="issues"
           title="Add issue types in bulk"
           intro="One row per issue staff can pick. Priority defaults to Medium and the SLA to 24 hours when left blank."
-          columns={issueColumns(categories)}
+          columns={issueColumns(categories, policies)}
           defaults={selectedCatFilter ? { category: categories?.find((c) => c.reference === selectedCatFilter)?.code ?? "" } : undefined}
           onClose={() => setBulkOpen(false)}
         />

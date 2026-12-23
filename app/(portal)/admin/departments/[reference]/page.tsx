@@ -194,18 +194,20 @@ export default function DepartmentDetailPage() {
                     <th className="py-2.5 px-4">Service</th>
                     <th className="py-2.5 px-4">Service lead</th>
                     <th className="py-2.5 px-4">Issue types</th>
+                    <th className="py-2.5 px-4">Policy</th>
                     <th className="py-2.5 px-4 text-right">Open here</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {data.services.length === 0 ? (
-                    <EmptyRow colSpan={4}>No services yet.</EmptyRow>
+                    <EmptyRow colSpan={5}>No services yet.</EmptyRow>
                   ) : (
                     data.services.map((s) => (
                       <tr key={s.reference} className="hover:bg-gray-50/70">
                         <td className="py-2.5 px-4 font-semibold text-gray-900">{s.name}</td>
                         <td className="py-2.5 px-4 text-gray-600">{s.lead ? s.lead.name : <span className="text-gray-400 italic">This HOD</span>}</td>
                         <td className="py-2.5 px-4 text-gray-600">{s.issues_count}</td>
+                        <td className="py-2.5 px-4 text-gray-600">{s.escalation_policy ?? <span className="text-gray-400 italic">Department&apos;s</span>}</td>
                         <td className="py-2.5 px-4 text-right font-semibold text-gray-800">{s.open_tickets}</td>
                       </tr>
                     ))
@@ -216,30 +218,50 @@ export default function DepartmentDetailPage() {
           </Section>
         </div>
 
-        <Section title="Escalation" subtitle={escalation.configured ? "This department's own rule." : "Using the default rule."}>
-          <ul className="p-4 space-y-2 text-xs text-gray-600">
-            <li>
-              Technician warned at <span className="font-semibold">{escalation.warning_threshold_pct}%</span> of the SLA.
-            </li>
-            <li>
-              {escalation.auto_escalate_on_breach
-                ? "Escalated automatically when the SLA runs out."
-                : "Not escalated automatically when the SLA runs out."}
-            </li>
-            <li>
-              {escalation.escalate_to_gm_after_hours
-                ? `Unit GM emailed if still open ${escalation.escalate_to_gm_after_hours}h after escalation.`
-                : "Unit GM is not emailed."}
-            </li>
-            <li>{escalation.immediate_critical_alert ? "HOD alerted straight away for Critical tickets." : "No instant alert for Critical tickets."}</li>
-            {escalation.notify_emails.length > 0 && <li>Also copied: {escalation.notify_emails.join(", ")}</li>}
-          </ul>
+        <Section
+          title="Escalation"
+          subtitle={
+            escalation.source === "department"
+              ? "This department's own policy."
+              : escalation.source === "default"
+                ? "Using the default policy."
+                : "No escalation policy applies."
+          }
+        >
+          {escalation.policy ? (
+            <ol className="p-4 space-y-2 text-xs text-gray-600">
+              <li className="font-semibold text-gray-900">{escalation.policy.name}</li>
+              {escalation.policy.tiers.map((t) => (
+                <li key={t.order} className="flex gap-2">
+                  <span className="w-4 h-4 rounded-full bg-manager-orange/10 text-manager-orange text-[10px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                    {t.order}
+                  </span>
+                  <span>
+                    <span className="font-semibold text-gray-800">{t.trigger}</span>
+                    {t.to.length > 0 && ` → ${t.to.join(", ")}`}
+                    {t.cc.length > 0 && `; cc ${t.cc.join(", ")}`}
+                    {t.escalate && " · mark escalated"}
+                    {t.set_priority && ` · raise to ${t.set_priority.toLowerCase()}`}
+                    {t.reassign_to && ` · reassign to ${t.reassign_to.toLowerCase()}`}
+                  </span>
+                </li>
+              ))}
+              {escalation.service_overrides.length > 0 && (
+                <li className="pt-1 text-gray-500">
+                  Services with their own policy:{" "}
+                  {escalation.service_overrides.map((o) => `${o.service} (${o.policy})`).join(", ")}
+                </li>
+              )}
+            </ol>
+          ) : (
+            <p className="p-4 text-xs text-gray-500">Tickets here are not escalated automatically.</p>
+          )}
           <div className="px-4 pb-4">
             <Link
-              href="/manager/escalations"
+              href={escalation.policy ? `/manager/escalations/${escalation.policy.reference}` : "/manager/escalations"}
               className="inline-flex items-center gap-1 text-xs font-semibold text-primary-blue hover:underline"
             >
-              <ShieldAlert className="w-3.5 h-3.5" /> Change escalation rules
+              <ShieldAlert className="w-3.5 h-3.5" /> Open escalation policy
             </Link>
           </div>
         </Section>

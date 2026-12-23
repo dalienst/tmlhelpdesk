@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useUpdateCategory, useDeleteCategory } from "@/hooks/categories/actions";
+import PolicySelect from "@/components/escalations/PolicySelect";
 import { useFetchGroups } from "@/hooks/groups/actions";
 import { useFetchEmployees } from "@/hooks/accounts/actions";
 import { Category } from "@/services/categories";
@@ -74,6 +75,7 @@ export default function UpdateCategory({
 
       <Formik
         initialValues={{
+          escalation_policy: category.escalation_policy || "",
           group: category.group_reference || "",
           name: category.name || "",
           code: category.code || "",
@@ -86,6 +88,7 @@ export default function UpdateCategory({
         onSubmit={async (values, { setSubmitting }) => {
           try {
             const payload = {
+              escalation_policy: values.escalation_policy || null,
               group: values.group,
               name: values.name,
               code: values.code,
@@ -211,6 +214,11 @@ export default function UpdateCategory({
                 Active (available for tickets)
               </label>
             </div>
+
+            <PolicySelect
+              inheritsFrom="department's or default policy"
+              effective={category.effective_escalation_policy}
+            />
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
               {onCancel && (

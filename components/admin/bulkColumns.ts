@@ -7,6 +7,22 @@ const named = (rows?: Named[]) => (rows || []).map((r) => ({ value: r.name, labe
 const people = (rows?: Person[]) =>
   (rows || []).map((u) => ({ value: u.email, label: `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.email }));
 
+type Policy = { name: string; is_active: boolean };
+
+const policyColumn = (policies?: Policy[]): BulkColumn[] =>
+  policies
+    ? [
+        {
+          key: "escalation_policy",
+          label: "Escalation policy",
+          type: "list",
+          options: policies.filter((p) => p.is_active).map((p) => ({ value: p.name, label: p.name })),
+          placeholder: "Inherit",
+          width: "14%",
+        },
+      ]
+    : [];
+
 export const PRIORITY_OPTIONS = [
   { value: "LOW", label: "Low" },
   { value: "MEDIUM", label: "Medium" },
@@ -24,28 +40,30 @@ export function unitColumns(): BulkColumn[] {
   ];
 }
 
-export function departmentColumns(units?: Named[], groups?: Named[], users?: Person[]): BulkColumn[] {
+export function departmentColumns(units?: Named[], groups?: Named[], users?: Person[], policies?: Policy[]): BulkColumn[] {
   return [
     { key: "unit", label: "Unit", required: true, type: "list", options: named(units), placeholder: "Name or code", width: "17%" },
     { key: "name", label: "Department name", required: true, placeholder: "ICT", width: "17%" },
     { key: "group", label: "Functional group", type: "list", options: named(groups), placeholder: "e.g. Group ICT", width: "17%" },
     { key: "supervisor", label: "HOD email", type: "list", options: people(users), width: "19%" },
     { key: "email", label: "Mailbox", type: "email", placeholder: "ict@unit.co.ke", width: "18%" },
+    ...policyColumn(policies),
     { key: "code", label: "Code", placeholder: "Auto", width: "10%" },
   ];
 }
 
-export function categoryColumns(groups?: Named[], users?: Person[]): BulkColumn[] {
+export function categoryColumns(groups?: Named[], users?: Person[], policies?: Policy[]): BulkColumn[] {
   return [
     { key: "group", label: "Functional group", required: true, type: "list", options: named(groups), width: "20%" },
     { key: "name", label: "Service name", required: true, placeholder: "MC", width: "20%" },
     { key: "description", label: "Description", width: "26%" },
     { key: "supervisor", label: "Service lead email", type: "list", options: people(users), width: "22%" },
+    ...policyColumn(policies),
     { key: "code", label: "Code", placeholder: "Auto", width: "10%" },
   ];
 }
 
-export function issueColumns(categories?: (Named & { group_name?: string | null })[]): BulkColumn[] {
+export function issueColumns(categories?: (Named & { group_name?: string | null })[], policies?: Policy[]): BulkColumn[] {
   const options = (categories || []).map((c) => ({
     value: c.code,
     label: `${c.name}${c.group_name ? ` · ${c.group_name}` : ""}`,
@@ -56,6 +74,7 @@ export function issueColumns(categories?: (Named & { group_name?: string | null 
     { key: "default_priority", label: "Priority", type: "select", options: PRIORITY_OPTIONS, placeholder: "Medium", width: "12%" },
     { key: "sla_hours", label: "SLA hours", type: "number", placeholder: "24", width: "10%" },
     { key: "description", label: "Description", width: "24%" },
+    ...policyColumn(policies),
     { key: "code", label: "Code", placeholder: "Auto", width: "10%" },
   ];
 }

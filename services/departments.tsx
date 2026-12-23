@@ -5,6 +5,8 @@ import { AxiosResponse } from "axios";
 import { PaginatedResponse } from "./general";
 
 export interface Department {
+  escalation_policy?: string | null;
+  effective_escalation_policy?: { name: string; reference: string; source: "own" | "inherited" | "default" } | null;
   id: string;
   unit: string;
   unit_reference?: string;
@@ -27,6 +29,7 @@ export interface Department {
 }
 
 export interface createDepartment {
+  escalation_policy?: string | null;
   unit: string;
   group?: string | null;
   name: string;
@@ -38,6 +41,7 @@ export interface createDepartment {
 }
 
 export interface updateDepartment {
+  escalation_policy?: string | null;
   unit?: string;
   group?: string | null;
   name?: string;

@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useUpdateDepartment } from "@/hooks/departments/actions";
+import PolicySelect from "@/components/escalations/PolicySelect";
 import { useFetchUnits } from "@/hooks/units/actions";
 import { useFetchGroups } from "@/hooks/groups/actions";
 import { useFetchEmployees } from "@/hooks/accounts/actions";
@@ -63,6 +64,7 @@ export default function UpdateDepartment({
 
       <Formik
         initialValues={{
+          escalation_policy: department.escalation_policy || "",
           unit: department.unit || "",
           name: department.name || "",
           code: department.code || "",
@@ -77,6 +79,7 @@ export default function UpdateDepartment({
         onSubmit={async (values, { setSubmitting }) => {
           try {
             const payload = {
+              escalation_policy: values.escalation_policy || null,
               unit: values.unit,
               name: values.name,
               code: values.code,
@@ -302,6 +305,11 @@ export default function UpdateDepartment({
                 </div>
               </label>
             </div>
+
+            <PolicySelect
+              inheritsFrom="default policy"
+              effective={department.effective_escalation_policy}
+            />
 
             <div className="pt-3 flex justify-end gap-2.5 border-t border-gray-100 mt-4">
               {onCancel && (

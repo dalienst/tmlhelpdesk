@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { useFetchPolicies } from "@/hooks/escalations/actions";
 import BulkCreateModal from "@/components/admin/BulkCreateModal";
 import { categoryColumns } from "@/components/admin/bulkColumns";
 import { useFetchEmployees } from "@/hooks/accounts/actions";
@@ -25,6 +26,7 @@ import {
 } from "lucide-react";
 
 export default function CategoriesManagementPage() {
+  const { data: policies } = useFetchPolicies();
   const [selectedGroupFilter, setSelectedGroupFilter] = useState<string>("");
   const {
     data: categories,
@@ -299,7 +301,7 @@ export default function CategoriesManagementPage() {
           resource="categories"
           title="Add service categories in bulk"
           intro="One row per service. Each service is created once under its functional group and serves every unit."
-          columns={categoryColumns(groups, users)}
+          columns={categoryColumns(groups, users, policies)}
           defaults={selectedGroupFilter ? { group: groups?.find((g) => g.reference === selectedGroupFilter)?.name ?? "" } : undefined}
           onClose={() => setBulkOpen(false)}
         />

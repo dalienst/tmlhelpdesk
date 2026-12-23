@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { useFetchPolicies } from "@/hooks/escalations/actions";
 import BulkCreateModal from "@/components/admin/BulkCreateModal";
 import { departmentColumns } from "@/components/admin/bulkColumns";
 import Link from "next/link";
@@ -29,6 +30,7 @@ import {
 } from "lucide-react";
 
 export default function DepartmentsManagementPage() {
+  const { data: policies } = useFetchPolicies();
   const [selectedUnitFilter, setSelectedUnitFilter] = useState<string>("");
   const {
     data: departments,
@@ -359,7 +361,7 @@ export default function DepartmentsManagementPage() {
           resource="departments"
           title="Add departments in bulk"
           intro="One row per department. To add the same department to every unit, type it once and use the fill-down arrow in the column header."
-          columns={departmentColumns(units, groups, users)}
+          columns={departmentColumns(units, groups, users, policies)}
           onClose={() => setBulkOpen(false)}
         />
       )}

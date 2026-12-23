@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useCreateCategory } from "@/hooks/categories/actions";
+import PolicySelect from "@/components/escalations/PolicySelect";
 import { useFetchGroups } from "@/hooks/groups/actions";
 import { useFetchEmployees } from "@/hooks/accounts/actions";
 import { Formik, Form, Field, ErrorMessage } from "formik";
@@ -44,6 +45,7 @@ export default function CreateCategory({
 
       <Formik
         initialValues={{
+          escalation_policy: "",
           group: defaultGroup || "",
           name: "",
           code: "",
@@ -55,6 +57,7 @@ export default function CreateCategory({
         onSubmit={async (values, { setSubmitting, resetForm }) => {
           try {
             const payload = {
+              escalation_policy: values.escalation_policy || null,
               group: values.group,
               name: values.name,
               code: values.code,
@@ -175,6 +178,10 @@ export default function CreateCategory({
                 className="w-full px-3 py-2 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-red-600 focus:border-red-600"
               />
             </div>
+
+            <PolicySelect
+              inheritsFrom="department's or default policy"
+            />
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
               {onCancel && (

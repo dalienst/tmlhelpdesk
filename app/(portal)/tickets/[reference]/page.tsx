@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import TicketEscalationCard from "@/components/escalations/TicketEscalationCard";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -893,6 +894,7 @@ export default function TicketWorkspacePage() {
               </div>
             </div>
           </div>
+          {(canManage || isLeadership || isAdmin) && <TicketEscalationCard ticketRef={ticket.reference} />}
         </div>
       </div>
 

@@ -73,7 +73,8 @@ export type EscalationReason =
   | "VENDOR_DISPUTE"
   | "SLA_BREACH_RISK"
   | "CRITICAL_OUTAGE"
-  | "SLA_BREACHED"; // set by the automatic escalation engine only
+  | "SLA_BREACHED"
+  | "POLICY_TIER"; // set by the automatic escalation engine only
 
 export const ESCALATION_REASON_LABELS: Record<EscalationReason, string> = {
   TECHNICAL_SCOPE: "Exceeds technical scope",
@@ -82,6 +83,7 @@ export const ESCALATION_REASON_LABELS: Record<EscalationReason, string> = {
   SLA_BREACH_RISK: "High risk of SLA breach",
   CRITICAL_OUTAGE: "Critical service outage",
   SLA_BREACHED: "SLA breached (automatic)",
+  POLICY_TIER: "Escalation policy (automatic)",
 };
 
 // Unit and department are taken from the requester's profile on the server
