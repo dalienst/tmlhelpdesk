@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import { useCopyPolicy, useFetchPolicies, useSetPolicyActive } from "@/hooks/escalations/actions";
 import { EscalationPolicy } from "@/services/escalations";
-import { actionSummary, recipientSummary } from "@/components/escalations/summary";
+import { actionSummary, loadErrorText, recipientSummary } from "@/components/escalations/summary";
 import { ShieldAlert, Plus, Copy, Loader2, Pencil, Eye, Power, Layers } from "lucide-react";
 
 function attachedSummary(policy: EscalationPolicy) {
@@ -78,7 +78,7 @@ export default function EscalationPoliciesPage() {
         </div>
       ) : error ? (
         <div className="p-8 text-center text-primary-red text-sm bg-white border border-gray-200 rounded">
-          Could not load escalation policies. Only leads and administrators can see them.
+          {loadErrorText(error)}
         </div>
       ) : !policies?.length ? (
         <div className="p-12 text-center bg-white rounded border border-gray-200">
